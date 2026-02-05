@@ -1,115 +1,139 @@
-// src/components/Overlay.js
-import React, { useState, useEffect } from 'react';
-import '../styles/overlays.css';
+import { motion, AnimatePresence } from 'framer-motion';
 
-export default function Overlay({ type, message: customMessage, duration = 5, onClose, onSnooze }) {
-  const [visible, setVisible] = useState(false);
-  const [isExiting, setIsExiting] = useState(false);
-  const [message, setMessage] = useState('');
+// overlay - displays animated warning/alarm overlays
 
-  // Predefined alert configurations
-  const alertConfig = {
-    phone: {
-      message: '📱 Phone detected! Stay focused.',
-      bgColor: '#fff5f5',
-      borderColor: '#f44336',
-      icon: '📱'
-    },
-    eyes: {
-      message: '👀 Eye strain detected! Take a break.',
-      bgColor: '#fff8e1',
-      borderColor: '#ff9800',
-      icon: '👀'
-    },
-    noise: {
-      message: '🔊 High noise detected! Concentrate.',
-      bgColor: '#e8f5e9',
-      borderColor: '#4caf50',
-      icon: '🔊'
-    }
-  };
+const Overlay = ({ warning, onDismiss }) => {
+	if (!warning) return null;
 
-  // Show overlay when type changes
-  useEffect(() => {
-    if (type && alertConfig[type]) {
-      setVisible(true);
-      setIsExiting(false);
-      setMessage(customMessage || alertConfig[type].message);
+	const getSeverityStyle = (severity) => {
+		switch (severity) {
+		case 'high':
+			return {
+				backgroundColor: 'rgba(255, 59, 48, 0.95)',
+				borderColor: '#FF3B30',
+				icon: '🚨'
+			};
+		case 'medium':
+			return {
+				backgroundColor: 'rgba(255, 149, 0, 0.95)',
+				borderColor: '#FF9500',
+				icon: '⚠️'
+			};
+		case 'low':
+			return {
+				backgroundColor: 'rgba(255, 204, 0, 0.95)',
+				borderColor: '#FFCC00',
+				icon: 'ℹ️'
+			};
+		default:
+			return {
+				backgroundColor: 'rgba(52, 199, 89, 0.95)',
+				borderColor: '#34C759',
+				icon: '✓'
+			};
+		}
+	};
 
-      const autoDismissTimer = setTimeout(() => handleDismiss(false), duration * 1000);
-      return () => clearTimeout(autoDismissTimer);
-    } else {
-      handleDismiss(false);
-    }
-  }, [type, customMessage, duration]);
+	const severityStyle = getSeverityStyle(warning.severity);
 
-  // Handle dismiss (exit animation)
-  const handleDismiss = (snooze = false) => {
-    setIsExiting(true);
-    setTimeout(() => {
-      setVisible(false);
-      setIsExiting(false);
-      if (onClose) onClose(type, snooze);
-    }, 300);
-  };
+	return (
+	
+	<AnimatePresence>
+	
+		<motion.div
+			initial={{ opacity: 0, scale: 0.8, y: -50 }}
+			animate={{ opacity: 1, scale: 1, y: 0 }}
+			exit={{ opacity: 0, scale: 0.8, y: -50 }}
+			transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+			style={{
+			...styles.overlay,
+			backgroundColor: severityStyle.backgroundColor,
+			borderColor: severityStyle.borderColor
+			}}
+		>
+			<motion.div
+			animate={{ rotate: [0, 10, -10, 0] }}
+			transition={{ repeat: Infinity, duration: 0.5 }}
+			style={styles.icon}
+			>
+			{severityStyle.icon}
+			</motion.div>
 
-  // Handle snooze button
-  const handleSnooze = () => {
-    if (onSnooze) {
-      onSnooze(); // Call the snooze callback from ReflexEngine
-    }
-    handleDismiss(true);
-  };
+			<div style={styles.content}>
+			<div style={styles.title}>
+				{warning.severity === 'high' ? 'ALERT' : 'Warning'}
+			</div>
+			<div style={styles.message}>{warning.message}</div>
+			</div>
 
-  if (!visible && !isExiting) return null;
+			<button 
+			onClick={onDismiss}
+			style={styles.dismissButton}
+			>
+			✕
+			</button>
+		</motion.div>
+		</AnimatePresence>
+	);
+};
 
-  const config = type ? alertConfig[type] : {};
+const styles = {
+	
+	overlay: {
+		position: 'fixed',
+		top: '20px',
+		left: '50%',
+		transform: 'translateX(-50%)',
+		zIndex: 9999,
+		display: 'flex',
+		alignItems: 'center',
+		gap: '15px',
+		padding: '20px 30px',
+		borderRadius: '16px',
+		border: '3px solid',
+		boxShadow: '0 10px 40px rgba(0, 0, 0, 0.4)',
+		minWidth: '400px',
+		maxWidth: '600px'
+	},
+	
+	icon: {
+		fontSize: '48px',
+		lineHeight: 1
+	},
+	
+	content: {
+		flex: 1,
+		color: '#FFFFFF'
+	},
+	
+	title: {
+		fontSize: '18px',
+		fontWeight: '800',
+		textTransform: 'uppercase',
+		letterSpacing: '1px',
+		marginBottom: '5px'
+	},
 
-  return (
-    <div className={`overlay-container ${isExiting ? 'exiting' : ''}`}>
-      <div
-        className={`overlay overlay-${type}`}
-        style={{
-          backgroundColor: config.bgColor || '#fff',
-          borderLeft: `5px solid ${config.borderColor || '#ccc'}`
-        }}
-      >
-        <div className="overlay-header">
-          <span className="alert-icon">{config.icon || '⚠️'}</span>
-          <span className="alert-title">
-            {type === 'phone' && 'Phone Alert'}
-            {type === 'eyes' && 'Eye Care Alert'}
-            {type === 'noise' && 'Noise Alert'}
-          </span>
-        </div>
+	message: {
+		fontSize: '15px',
+		fontWeight: '500',
+		lineHeight: 1.4
+	},
+	
+	dismissButton: {
+		backgroundColor: 'rgba(255, 255, 255, 0.2)',
+		border: 'none',
+		color: '#FFFFFF',
+		fontSize: '20px',
+		width: '32px',
+		height: '32px',
+		borderRadius: '50%',
+		cursor: 'pointer',
+		display: 'flex',
+		alignItems: 'center',
+		justifyContent: 'center',
+		transition: 'background-color 0.2s'
+	}
+};
 
-        <div className="overlay-body">
-          <p>{message}</p>
-          <div className="timer-bar">
-            <div
-              className="timer-progress"
-              style={{ animationDuration: `${duration}s` }}
-            ></div>
-          </div>
-        </div>
-
-        <div className="overlay-footer">
-          <button
-            className="dismiss-btn"
-            onClick={() => handleDismiss(false)}
-            aria-label="Dismiss alert"
-          >
-            Dismiss
-          </button>
-          <button
-            className="snooze-btn"
-            onClick={handleSnooze}
-            aria-label="Snooze alert for 2 minutes"
-          >
-            Snooze (2 min)
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+export default Overlay;
