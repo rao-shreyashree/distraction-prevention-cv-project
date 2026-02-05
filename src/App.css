@@ -1,6 +1,6 @@
 /* src/App.css */
-
-* {
+/*
+{
   box-sizing: border-box;
 }
 
@@ -36,8 +36,8 @@ body {
   margin-bottom: 30px;
   font-size: 18px;
 }
-
-/* Simulation Panel */
+*/
+/* Simulation Panel 
 .simulation-panel {
   background: white;
   padding: 25px;
@@ -100,8 +100,8 @@ body {
   overflow-x: auto;
   border-left: 4px solid #007bff;
 }
-
-/* Responsive Design */
+*/
+/* Responsive Design 
 @media (max-width: 768px) {
   .app-container {
     padding: 20px 15px;
@@ -126,6 +126,7 @@ body {
 }
 
 /* Loading and Error States */
+/*
 .loading-container {
   text-align: center;
   padding: 40px;
@@ -140,8 +141,9 @@ body {
   margin: 20px 0;
   color: #c62828;
 }
-
+*/
 /* Utility Classes */
+/*
 .text-center {
   text-align: center;
 }
@@ -153,3 +155,4 @@ body {
 .mt-2 {
   margin-top: 20px;
 }
+*/
