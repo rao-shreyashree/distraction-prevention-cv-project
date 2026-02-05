@@ -1,70 +1,148 @@
-# Getting Started with Create React App
+# Distraction Detection System (Computer Vision–Based)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Overview
 
-## Available Scripts
+This project is a **web-based distraction detection system** that uses **computer vision and client-side behavioral signals** to monitor user focus during work or study sessions. The system detects common distractions such as **mobile phone usage**, **loss of eye focus** and **environmental noise**. It responds with **real-time UI alerts**, **overlays**, and **session analytics** to improve productivity.
 
-In the project directory, you can run:
+All core detection runs **locally in the browser**, ensuring **user privacy**, low latency and real-time feedback without requiring server-side video processing.
 
-### `npm start`
+---
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Key Features
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- Real-time distraction detection using webcam and microphone input  
+- Mobile phone detection using object detection models  
+- Eye and face tracking to infer attention loss  
+- Noise level monitoring for auditory distractions  
+- Context-aware overlay alerts and sound feedback  
+- Distraction analytics dashboard for session insights  
+- Fully client-side processing for privacy and speed  
 
-### `npm test`
+---
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Tech Stack
 
-### `npm run build`
+### Frontend
+- React.js  
+- JavaScript (ES6+)  
+- CSS  
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Computer Vision and Detection
+- MediaPipe  
+  - Face Mesh for eye and face landmark detection  
+  - Face Detection for presence and orientation tracking  
+- TensorFlow.js  
+  - Object detection models (e.g., COCO-SSD) for mobile phone detection  
+- Web APIs  
+  - WebRTC (`getUserMedia`) for webcam access  
+  - Web Audio API for noise level detection  
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Tooling
+- Node.js  
+- NPM  
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+---
 
-### `npm run eject`
+## Project Structure
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```text
+src/
+├── components/
+│   ├── ReflexEngine.js # core logic to interpret detection signals
+│   ├── Overlay.js # UI overlay alerts for distractions
+│   ├── AnalyticsDashboard.js # displays distraction statistics and counts
+│   └── CameraFeed.js # webcam feed and frame handling
+│
+├── services/
+│   └── soundManager.js # alert sounds and feedback
+│
+├── styles/
+│   └── overlays.css # styling for alerts and overlays
+│
+├── App.js
+└── index.js
+```
+---
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## How our project works
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Camera Input
+The system accesses the user’s webcam using the browser’s WebRTC API. Video frames are processed in real time
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### Face and Eye Tracking
+MediaPipe Face Mesh detects facial landmarks, especially around the eyes. Prolonged eye closure, gaze deviation, or absence of face detection is treated as potential distraction
 
-## Learn More
+### Mobile Phone Detection
+TensorFlow.js object detection models are used to identify mobile phones within the camera frame. Sustained detection triggers a distraction event
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Noise Monitoring
+Microphone input is analyzed using the Web Audio API. Noise levels exceeding a defined threshold for a certain duration are flagged as distractions
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Reflex Engine
+All detection signals are passed to the **ReflexEngine**, which:
+- tracks distraction duration  
+- applies thresholds and cooldowns  
+- triggers overlays and alerts  
+- logs events for analytics  
 
-### Code Splitting
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Analytics Dashboard
 
-### Analyzing the Bundle Size
+The Analytics Dashboard provides:
+- Count of distractions by type (phone, eyes, noise)  
+- Session-level summaries  
+- Visual indicators of focus consistency  
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+This helps users understand their behavior patterns over time
 
-### Making a Progressive Web App
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## Privacy Considerations
 
-### Advanced Configuration
+- no video, audio, or personal data is sent to a server  
+- all processing is done locally in the browser  
+- camera and microphone access are used only during active sessions  
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+---
 
-### Deployment
+## Installation and Setup
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+1. Clone the repository
+```bash
+git clone <repository-url>
+```
+2. Install dependencies  
+```bash
+npm install
+```
+3. Start the development server  
+```bash
+npm start
+```
+4. Allow camera and microphone access when prompted  
 
-### `npm run build` fails to minify
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Use Cases
+
+- anyone who wants to improve focus by monitoring and analyzing distractions during work or study sessions
+- online examinations or self-monitoring environments 
+- productivity and focus research experiments  
+
+---
+
+## Future Enhancements
+
+- Deployment on Vercel to enable easy access, scalability, and continuous deployment
+- Distraction severity scoring  
+- Session history export  
+- Browser extension version  
+
+--- 
+## Project Contributors
+
+This project was developed by:
+
+- Shloka 
+- Shreyashree 
