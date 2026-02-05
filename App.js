@@ -1,174 +1,318 @@
-// src/App.js
-import React, { useState } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
+import DetectionEngine from './components/DetectionEngine';
 import ReflexEngine from './components/ReflexEngine';
 import Overlay from './components/Overlay';
 import AlertSystem from './components/AlertSystem';
 import AnalyticsDashboard from './components/AnalyticsDashboard';
-import WebcamMonitor from './components/WebcamMonitor';
-import './App.css';
+import soundManager from './services/soundManager';
+import './styles/overlays.css';
 
-function App() {
-  // Overlay state
-  const [overlay, setOverlay] = useState({ 
-    show: false, 
-    type: null, 
-    message: '', 
-    duration: 5,
-    onSnooze: null 
-  });
+function App() 
+{
+	const [detectionState, setDetectionState] = useState({
+		phoneDetected: false,
+		eyeDistracted: false,
+		noiseLevel: 0
+	});
 
-  // Detection state - will be updated by WebcamMonitor/Person A's AI
-  const [detection, setDetection] = useState({
-    phoneDetected: false,
-    eyeMovementLevel: 0,
-    noiseLevel: 0
-  });
+	const [currentWarning, setCurrentWarning] = useState(null);
+	const [currentAlarm, setCurrentAlarm] = useState(null);
 
-  // Handle detection updates from WebcamMonitor
-  const handleDetectionUpdate = (newDetection) => {
-    setDetection(newDetection);
-  };
+	const [metrics, setMetrics] = useState({
+		phoneDetectionCount: 0,
+		totalPhoneTime: 0,
+		eyeDistractionCount: 0,
+		totalEyeDistractionTime: 0,
+		noiseWarningCount: 0,
+		warningCount: 0,
+		alarmCount: 0
+	});
 
-  // Handle overlay close
-  const handleOverlayClose = (type, snooze = false) => {
-    setOverlay({ ...overlay, show: false });
-    
-    if (snooze) {
-      console.log(`${type} alert snoozed for 2 minutes`);
-    }
-  };
+	const [showAnalytics, setShowAnalytics] = useState(true);
+	const [appStatus, setAppStatus] = useState('initializing');
+	const warningTimeoutRef = useRef(null);
+	const alarmTimeoutRef = useRef(null);
 
-  return (
-    <div className="app-container">
-      <h1>🧠 FocusGuard - AI Distraction Monitor</h1>
-      <p>Your intelligent focus companion powered by computer vision</p>
+	const handleDetectionUpdate = useCallback((newState) => {
+		setDetectionState(newState);
+		if (newState.phoneDetected) 
+		{
+			setAppStatus('phone-detected');
+		} 
+		else if (newState.eyeDistracted) 
+		{
+			setAppStatus('eyes-distracted');
+		} 
+		else if (newState.noiseLevel > 60) 
+		{
+			setAppStatus('noisy-environment');
+		} 
+		else 
+		{
+			setAppStatus('monitoring');
+		}
+	}, []);
 
-      {/* Webcam Monitor - displays camera feed and runs AI detection */}
-      <WebcamMonitor onDetectionUpdate={handleDetectionUpdate} />
+	const handleWarning = useCallback((warning) => {
+		console.log('Warning triggered:', warning);
+		soundManager.playSound('warning');
 
-      {/* ReflexEngine monitors detection state and triggers overlays */}
-      <ReflexEngine detection={detection} setOverlay={setOverlay} />
+		setCurrentWarning({
+			...warning,
+			timestamp: Date.now()
+		});
 
-      {/* Show Overlay if triggered */}
-      {overlay.show && overlay.type && (
-        <Overlay
-          type={overlay.type}
-          message={overlay.message}
-          duration={overlay.duration}
-          onClose={handleOverlayClose}
-          onSnooze={overlay.onSnooze}
-        />
-      )}
+		if (warningTimeoutRef.current) 
+		{
+			clearTimeout(warningTimeoutRef.current);
+		}
+		warningTimeoutRef.current = setTimeout(() => {
+		setCurrentWarning(null);
+		}, 5000);
+	}, []);
 
-      {/* AlertSystem handles audio playback */}
-      <AlertSystem overlay={overlay} />
+	const handleAlarm = useCallback((alarm) => {
+		console.log('Alarm triggered:', alarm);
+		soundManager.playSound('alarm', 1.0);
 
-      {/* Analytics Dashboard shows session stats */}
-      <AnalyticsDashboard detection={detection} />
+		setCurrentAlarm({
+		...alarm,
+		timestamp: Date.now()
+		});
 
-      {/* ============================================ */}
-      {/* SIMULATION PANEL (Remove when AI is ready) */}
-      {/* ============================================ */}
-      <div className="simulation-panel">
-        <h3>🧪 Simulation Panel (For Testing)</h3>
-        <p style={{ fontSize: '14px', color: '#666', marginBottom: '15px' }}>
-          Simulate AI detection states to test the alert system
-        </p>
+		if (alarmTimeoutRef.current) 
+		{
+			clearTimeout(alarmTimeoutRef.current);
+		}
+		alarmTimeoutRef.current = setTimeout(() => {
+		setCurrentAlarm(null);
+		}, 10000);
+	}, []);
 
-        <div style={{ marginBottom: '20px' }}>
-          <h4>Manual Overlays (Direct Trigger)</h4>
-          <button
-            onClick={() =>
-              setOverlay({
-                show: true,
-                type: 'phone',
-                message: '📱 Phone detected! Stay focused.',
-                duration: 5,
-                onSnooze: () => console.log('Phone snoozed')
-              })
-            }
-          >
-            📱 Phone Warning
-          </button>
+	const handleMetricUpdate = useCallback((newMetrics) => {
+		setMetrics(newMetrics);
+	}, []);
 
-          <button
-            onClick={() =>
-              setOverlay({
-                show: true,
-                type: 'eyes',
-                message: '👀 Eye strain detected! Take a break.',
-                duration: 5,
-                onSnooze: () => console.log('Eyes snoozed')
-              })
-            }
-          >
-            👀 Eyes Alert
-          </button>
+	const dismissWarning = useCallback(() => {
+		setCurrentWarning(null);
+		if (warningTimeoutRef.current) {
+		clearTimeout(warningTimeoutRef.current);
+		}
+	}, []);
 
-          <button
-            onClick={() =>
-              setOverlay({
-                show: true,
-                type: 'noise',
-                message: '🔊 High noise detected! Concentrate.',
-                duration: 5,
-                onSnooze: () => console.log('Noise snoozed')
-              })
-            }
-          >
-            🔊 Noise Alert
-          </button>
-        </div>
+	const handleResetSession = useCallback(() => {
+		if (window.confirm('Reset all session data? This cannot be undone.')) {
+		setMetrics({
+			phoneDetectionCount: 0,
+			totalPhoneTime: 0,
+			eyeDistractionCount: 0,
+			totalEyeDistractionTime: 0,
+			noiseWarningCount: 0,
+			warningCount: 0,
+			alarmCount: 0
+		});
+		
+		setCurrentWarning(null);
+		setCurrentAlarm(null);
+		
+		soundManager.playSound('success');
+		
+		setTimeout(() => {
+			alert('✓ Session reset successfully!');
+		}, 100);
+		}
+	}, []);
 
-        <div style={{ marginTop: '20px' }}>
-          <h4>Simulate AI Detection State</h4>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <button
-              onClick={() => setDetection({ ...detection, phoneDetected: !detection.phoneDetected })}
-              style={{ 
-                background: detection.phoneDetected ? '#f44336' : '#4caf50' 
-              }}
-            >
-              {detection.phoneDetected ? '📱 Phone ON' : '📱 Phone OFF'}
-            </button>
+	const getStatusColor = () => {
+		switch (appStatus) {
+		case 'phone-detected':
+			return '#FF3B30';
+		case 'eyes-distracted':
+			return '#FF9500';
+		case 'noisy-environment':
+			return '#FFCC00';
+		case 'monitoring':
+			return '#34C759';
+		default:
+			return '#8E8E93';
+		}
+	};
 
-            <button
-              onClick={() => setDetection({ ...detection, eyeMovementLevel: detection.eyeMovementLevel > 0 ? 0 : 30 })}
-              style={{ 
-                background: detection.eyeMovementLevel > 0 ? '#ff9800' : '#4caf50' 
-              }}
-            >
-              👀 Eye Movement: {detection.eyeMovementLevel}
-            </button>
+	const getStatusText = () => {
+		switch (appStatus) {
+		case 'phone-detected':
+			return 'Phone Detected';
+		case 'eyes-distracted':
+			return 'Eyes Distracted';
+		case 'noisy-environment':
+			return 'Noisy Environment';
+		case 'monitoring':
+			return 'Active Monitoring';
+		default:
+			return 'Initializing...';
+		}
+	};
 
-            <button
-              onClick={() => setDetection({ ...detection, noiseLevel: detection.noiseLevel > 0 ? 0 : 30 })}
-              style={{ 
-                background: detection.noiseLevel > 0 ? '#2196f3' : '#4caf50' 
-              }}
-            >
-              🔊 Noise Level: {detection.noiseLevel}
-            </button>
-          </div>
+	return (
+		<div style={styles.app}>
+		<header style={styles.header}>
+			<div style={styles.headerLeft}>
+			<h1 style={styles.appTitle}>🧠 Focus Guard</h1>
+			<div style={styles.statusBadge}>
+				<div 
+				style={{
+					...styles.statusDot,
+					backgroundColor: getStatusColor()
+				}}
+				/>
+				<span style={styles.statusText}>{getStatusText()}</span>
+			</div>
+			</div>
+			
+			<div style={styles.headerRight}>
+			<button
+				onClick={() => setShowAnalytics(!showAnalytics)}
+				style={styles.toggleButton}
+			>
+				{showAnalytics ? '📊 Hide Analytics' : '📊 Show Analytics'}
+			</button>
+			</div>
+		</header>
 
-          <div style={{ marginTop: '15px', padding: '10px', background: '#fff3cd', borderRadius: '5px' }}>
-            <strong>📝 Note for Integration:</strong>
-            <p style={{ margin: '5px 0', fontSize: '14px' }}>
-              Your teammate should replace the <code>detection</code> state with real AI detection data from their hooks.
-              The expected format is:
-            </p>
-            <pre style={{ background: '#f5f5f5', padding: '10px', borderRadius: '5px', fontSize: '12px' }}>
-{`{
-  phoneDetected: boolean,
-  eyeMovementLevel: number (0-100),
-  noiseLevel: number (0-100)
-}`}
-            </pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+		<main style={styles.main}>
+			{/* detection engine */}
+			<DetectionEngine onDetectionUpdate={handleDetectionUpdate} />
+
+			{/* reflex engine */}
+			<ReflexEngine
+			detectionState={detectionState}
+			onWarning={handleWarning}
+			onAlarm={handleAlarm}
+			onMetricUpdate={handleMetricUpdate}
+			/>
+
+			{/* analytics dashboard */}
+			{showAnalytics && (
+			<AnalyticsDashboard
+				metrics={metrics}
+				onReset={handleResetSession}
+			/>
+			)}
+		</main>
+
+		{/* overlays and alerts */}
+		{currentWarning && (
+			<Overlay warning={currentWarning} onDismiss={dismissWarning} />
+		)}
+		
+		{currentAlarm && <AlertSystem alarm={currentAlarm} />}
+
+		{/* footer */}
+		<footer style={styles.footer}>
+			<p style={styles.footerText}>
+			💡 Tip: Keep your workspace organized and minimize distractions for best results
+			</p>
+			<p style={styles.footerCopyright}>
+			Built with React, TensorFlow.js, MediaPipe & Web Audio API
+			</p>
+		</footer>
+		</div>
+	);
 }
+
+const styles = {
+	app: {
+		minHeight: '100vh',
+		background: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%)',
+		color: '#FFFFFF',
+		paddingBottom: '40px'
+	},
+	header: {
+		display: 'flex',
+		justifyContent: 'space-between',
+		alignItems: 'center',
+		padding: '20px 40px',
+		background: 'rgba(28, 28, 30, 0.8)',
+		backdropFilter: 'blur(20px)',
+		borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+		position: 'sticky',
+		top: 0,
+		zIndex: 100,
+		flexWrap: 'wrap',
+		gap: '15px'
+	},
+	headerLeft: {
+		display: 'flex',
+		alignItems: 'center',
+		gap: '20px',
+		flexWrap: 'wrap'
+	},
+	appTitle: {
+		fontSize: '28px',
+		fontWeight: '800',
+		margin: 0,
+		background: 'linear-gradient(135deg, #007AFF 0%, #5856D6 100%)',
+		WebkitBackgroundClip: 'text',
+		WebkitTextFillColor: 'transparent',
+		backgroundClip: 'text'
+	},
+	statusBadge: {
+		display: 'flex',
+		alignItems: 'center',
+		gap: '8px',
+		padding: '8px 16px',
+		backgroundColor: 'rgba(44, 44, 46, 0.8)',
+		borderRadius: '20px',
+		fontSize: '13px',
+		fontWeight: '600'
+	},
+	statusDot: {
+		width: '10px',
+		height: '10px',
+		borderRadius: '50%',
+		animation: 'pulse 2s infinite'
+	},
+	statusText: {
+		color: '#FFFFFF'
+	},
+	headerRight: {
+		display: 'flex',
+		gap: '10px'
+	},
+	toggleButton: {
+		padding: '10px 20px',
+		backgroundColor: 'rgba(0, 122, 255, 0.2)',
+		border: '1px solid #007AFF',
+		borderRadius: '8px',
+		color: '#007AFF',
+		fontSize: '14px',
+		fontWeight: '600',
+		cursor: 'pointer',
+		transition: 'all 0.2s',
+		whiteSpace: 'nowrap'
+	},
+	main: {
+		maxWidth: '1400px',
+		margin: '0 auto',
+		padding: '20px 40px'
+	},
+	footer: {
+		marginTop: '60px',
+		padding: '30px 40px',
+		textAlign: 'center',
+		borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+		background: 'rgba(28, 28, 30, 0.5)'
+	},
+	footerText: {
+		fontSize: '14px',
+		color: '#8E8E93',
+		marginBottom: '10px'
+	},
+	footerCopyright: {
+		fontSize: '12px',
+		color: '#636366',
+		margin: 0
+	}
+};
 
 export default App;
