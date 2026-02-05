@@ -1,138 +1,287 @@
-// src/components/ReflexEngine.js
-import { useEffect, useRef } from 'react';
-import { playSound } from '../services/soundManager';
+import { useEffect, useRef, useState } from 'react';
 
-export default function ReflexEngine({ detection, setOverlay }) {
-  const distractionStart = useRef({ phone: null, eyes: null, noise: null });
-  const snooze = useRef({ phone: false, eyes: false, noise: false });
-  const alertTriggered = useRef({ phone: false, eyes: false, noise: false });
+// ReflexEngine Component
 
-  const thresholds = {
-    phoneWarning: 30,
-    phoneAlarm: 120,
-    eyes: 5,       // sustained high movement seconds
-    noise: 10      // sustained noise seconds
-  };
+const ReflexEngine = ({ 
+    detectionState, 
+    onWarning, 
+    onAlarm, 
+    onMetricUpdate 
+}) => {
+  
+	const phoneTimerRef = useRef(0);
+	const eyeTimerRef = useRef(0);
+	const noiseTimerRef = useRef(0);
+	const intervalRef = useRef(null);
 
-  // Eye decay timer
-  const eyeTimer = useRef(0);
+	const [timers, setTimers] = useState({
+		phoneTime: 0,
+		eyeTime: 0,
+		noiseTime: 0
+	});
 
-  // Handle Snooze requests from Overlay
-  const handleSnooze = (type, duration = 120000) => {
-    snooze.current[type] = true;
-    setOverlay({ show: false }); // Hide overlay when snoozed
-    
-    // Auto-remove snooze after duration
-    setTimeout(() => {
-      snooze.current[type] = false;
-      alertTriggered.current[type] = false; // Reset alert state
-    }, duration);
-  };
+	const warningTriggeredRef = useRef({
+		phone30s: false,
+		phone2min: false,
+		eye45s: false,
+		noise20s: false
+	});
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = Date.now();
+	const metricsRef = useRef({
+		totalPhoneTime: 0,
+		totalEyeDistractionTime: 0,
+		phoneDetectionCount: 0,
+		eyeDistractionCount: 0,
+		noiseWarningCount: 0,
+		warningCount: 0,
+		alarmCount: 0
+	});
 
-      // -------------------------
-      // PHONE DETECTION
-      // -------------------------
-      if (detection.phoneDetected) {
-        if (!distractionStart.current.phone) {
-          distractionStart.current.phone = now;
-          alertTriggered.current.phone = false;
-        }
-        
-        const elapsed = (now - distractionStart.current.phone) / 1000;
+	const lastStateRef = useRef({
+		phoneDetected: false,
+		eyeDistracted: false,
+		noiseHigh: false
+	});
 
-        if (!snooze.current.phone && !alertTriggered.current.phone) {
-          if (elapsed >= thresholds.phoneWarning && elapsed < thresholds.phoneAlarm) {
-            setOverlay({
-              show: true,
-              type: 'phone',
-              message: '📱 Phone detected! Please focus.',
-              duration: 5,
-              onSnooze: () => handleSnooze('phone')
-            });
-            playSound('phone');
-            alertTriggered.current.phone = true;
-          } else if (elapsed >= thresholds.phoneAlarm) {
-            setOverlay({
-              show: true,
-              type: 'phone',
-              message: '📱 Phone usage too long! Alarm triggered.',
-              duration: 5,
-              onSnooze: () => handleSnooze('phone')
-            });
-            playSound('phone');
-            alertTriggered.current.phone = true;
-          }
-        }
-      } else {
-        distractionStart.current.phone = null;
-        snooze.current.phone = false;
-        alertTriggered.current.phone = false;
-      }
+	useEffect(() => {
+		intervalRef.current = setInterval(() => {
+		const { phoneDetected, eyeDistracted, noiseLevel } = detectionState;
 
-      // -------------------------
-      // EYE MOVEMENT DETECTION (Decay Filter)
-      // -------------------------
-      if (detection.eyeMovementLevel > 25) {
-        eyeTimer.current = Math.min(eyeTimer.current + 1, thresholds.eyes);
-      } else {
-        eyeTimer.current = Math.max(eyeTimer.current - 2, 0);
-      }
+		if (phoneDetected) 
+		{
+			phoneTimerRef.current += 1;
+			metricsRef.current.totalPhoneTime += 1;
 
-      if (eyeTimer.current >= thresholds.eyes && !snooze.current.eyes && !alertTriggered.current.eyes) {
-        setOverlay({
-          show: true,
-          type: 'eyes',
-          message: '👀 Eye strain detected! Take a break.',
-          duration: 5,
-          onSnooze: () => handleSnooze('eyes')
-        });
-        playSound('eyes');
-        alertTriggered.current.eyes = true;
-        eyeTimer.current = 0; // Reset timer after alert
-      }
+			if (phoneTimerRef.current === 30 && !warningTriggeredRef.current.phone30s) 
+			{
+				warningTriggeredRef.current.phone30s = true;
+				metricsRef.current.warningCount += 1;
+				onWarning({
+					type: 'phone',
+					message: '📱 Phone detected for 30 seconds',
+					severity: 'medium'
+				});
+			}
 
-      // Reset eye alert when timer goes back to 0
-      if (eyeTimer.current === 0) {
-        alertTriggered.current.eyes = false;
-      }
+			if (phoneTimerRef.current === 120 && !warningTriggeredRef.current.phone2min) 
+			{
+				warningTriggeredRef.current.phone2min = true;
+				metricsRef.current.alarmCount += 1;
+				onAlarm({
+					type: 'phone',
+					message: '🚨 Phone detected for 2 minutes!',
+					severity: 'high'
+				});
+			}
+		} 
+		else 
+		{
+			if (phoneTimerRef.current > 0) 
+			{
+				warningTriggeredRef.current.phone30s = false;
+				warningTriggeredRef.current.phone2min = false;
+			}
+			phoneTimerRef.current = 0;
+		}
 
-      // -------------------------
-      // NOISE DETECTION
-      // -------------------------
-      if (detection.noiseLevel > 25) {
-        if (!distractionStart.current.noise) {
-          distractionStart.current.noise = now;
-          alertTriggered.current.noise = false;
-        }
-        
-        const elapsed = (now - distractionStart.current.noise) / 1000;
+		if (eyeDistracted) 
+		{
+			eyeTimerRef.current += 1;
+			metricsRef.current.totalEyeDistractionTime += 1;
 
-        if (elapsed >= thresholds.noise && !snooze.current.noise && !alertTriggered.current.noise) {
-          setOverlay({
-            show: true,
-            type: 'noise',
-            message: '🔊 High noise detected! Concentrate.',
-            duration: 5,
-            onSnooze: () => handleSnooze('noise')
-          });
-          playSound('noise');
-          alertTriggered.current.noise = true;
-          distractionStart.current.noise = null; // Reset to avoid spam
-        }
-      } else {
-        distractionStart.current.noise = null;
-        snooze.current.noise = false;
-        alertTriggered.current.noise = false;
-      }
+			if (eyeTimerRef.current === 45 && !warningTriggeredRef.current.eye45s) 
+			{
+				warningTriggeredRef.current.eye45s = true;
+				metricsRef.current.warningCount += 1;
+				onWarning({
+					type: 'eye',
+					message: '👀 Eyes distracted for 45 seconds',
+					severity: 'medium'
+				});
+			}
+		} 
+		else 
+		{
+			if (eyeTimerRef.current > 0) 
+			{
+				warningTriggeredRef.current.eye45s = false;
+			}
+			eyeTimerRef.current = 0;
+		}
 
-    }, 1000);
+		const noiseHigh = noiseLevel > 60;
+		if (noiseHigh) 
+		{
+			noiseTimerRef.current += 1;
+			if (noiseTimerRef.current === 20 && !warningTriggeredRef.current.noise20s) 
+			{
+				warningTriggeredRef.current.noise20s = true;
+				metricsRef.current.noiseWarningCount += 1;
+				metricsRef.current.warningCount += 1;
+				onWarning({
+					type: 'noise',
+					message: '🔊 High noise for 20 seconds',
+					severity: 'low'
+				});
+			}
+		} 
+		else 
+		{
+			if (noiseTimerRef.current > 0) 
+			{
+				warningTriggeredRef.current.noise20s = false;
+			}
+			noiseTimerRef.current = 0;
+		}
 
-    return () => clearInterval(interval);
-  }, [detection, setOverlay]);
+		if (phoneDetected && !lastStateRef.current.phoneDetected) {
+			metricsRef.current.phoneDetectionCount += 1;
+		}
+		if (eyeDistracted && !lastStateRef.current.eyeDistracted) {
+			metricsRef.current.eyeDistractionCount += 1;
+		}
 
-  return null;
-}
+		lastStateRef.current = {
+			phoneDetected,
+			eyeDistracted,
+			noiseHigh
+		};
+
+		setTimers({
+			phoneTime: phoneTimerRef.current,
+			eyeTime: eyeTimerRef.current,
+			noiseTime: noiseTimerRef.current
+		});
+		onMetricUpdate(metricsRef.current);
+		}, 1000);
+
+		return () => clearInterval(intervalRef.current);
+	}, [detectionState, onWarning, onAlarm, onMetricUpdate]);
+
+	const formatTime = (seconds) => {
+		const mins = Math.floor(seconds / 60);
+		const secs = seconds % 60;
+		return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+	};
+
+	return (
+		
+		<div style={styles.container}>
+		<h3 style={styles.title}>🧠 Reflex Monitor</h3>
+		
+		<div style={styles.timerGrid}>
+			<div style={styles.timerCard}>
+			<div style={styles.timerLabel}>📱 Phone Timer</div>
+			<div style={{
+				...styles.timerValue,
+				color: timers.phoneTime >= 120 ? '#FF3B30' : 
+					timers.phoneTime >= 30 ? '#FF9500' : '#34C759'
+			}}>
+				{formatTime(timers.phoneTime)}
+			</div>
+			<div style={styles.timerThreshold}>
+				⚠️ Warning: 0:30 | 🚨 Alarm: 2:00
+			</div>
+			</div>
+
+			<div style={styles.timerCard}>
+			<div style={styles.timerLabel}>👀 Eye Timer</div>
+			<div style={{
+				...styles.timerValue,
+				color: timers.eyeTime >= 45 ? '#FF9500' : '#34C759'
+			}}>
+				{formatTime(timers.eyeTime)}
+			</div>
+			<div style={styles.timerThreshold}>
+				⚠️ Warning: 0:45
+			</div>
+			</div>
+
+			<div style={styles.timerCard}>
+			<div style={styles.timerLabel}>🔊 Noise Timer</div>
+			<div style={{
+				...styles.timerValue,
+				color: timers.noiseTime >= 20 ? '#FF9500' : '#34C759'
+			}}>
+				{formatTime(timers.noiseTime)}
+			</div>
+			<div style={styles.timerThreshold}>
+				⚠️ Warning: 0:20
+			</div>
+			</div>
+		</div>
+
+		<div style={styles.legend}>
+			<div style={styles.legendItem}>
+			<span style={{ color: '#34C759' }}>●</span> Safe
+			</div>
+			<div style={styles.legendItem}>
+			<span style={{ color: '#FF9500' }}>●</span> Warning
+			</div>
+			<div style={styles.legendItem}>
+			<span style={{ color: '#FF3B30' }}>●</span> Alarm
+			</div>
+		</div>
+		</div>
+	);
+};
+
+const styles = {
+	container: {
+		padding: '20px',
+		backgroundColor: '#1C1C1E',
+		borderRadius: '12px',
+		color: '#FFFFFF',
+		marginTop: '20px'
+	},
+	title: {
+		fontSize: '18px',
+		fontWeight: '700',
+		marginBottom: '20px',
+		textAlign: 'center'
+	},
+	timerGrid: {
+		display: 'grid',
+		gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+		gap: '15px'
+	},
+	timerCard: {
+		padding: '20px',
+		backgroundColor: '#2C2C2E',
+		borderRadius: '10px',
+		textAlign: 'center'
+	},
+	timerLabel: {
+		fontSize: '14px',
+		color: '#8E8E93',
+		marginBottom: '10px',
+		fontWeight: '600'
+	},
+	timerValue: {
+		fontSize: '36px',
+		fontWeight: '700',
+		fontFamily: 'monospace',
+		marginBottom: '10px'
+	},
+	timerThreshold: {
+		fontSize: '11px',
+		color: '#8E8E93',
+		marginTop: '10px'
+	},
+	legend: {
+		display: 'flex',
+		justifyContent: 'center',
+		gap: '20px',
+		marginTop: '20px',
+		paddingTop: '15px',
+		borderTop: '1px solid #3A3A3C'
+	},
+	legendItem: {
+		fontSize: '13px',
+		display: 'flex',
+		alignItems: 'center',
+		gap: '6px'
+	}
+};
+
+export default ReflexEngine;
