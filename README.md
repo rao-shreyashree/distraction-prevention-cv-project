@@ -46,21 +46,27 @@ All core detection runs **locally in the browser**, ensuring **user privacy**, l
 ## Project Structure
 
 ```text
-src/
-├── components/
-│   ├── ReflexEngine.js # core logic to interpret detection signals
-│   ├── Overlay.js # UI overlay alerts for distractions
-│   ├── AnalyticsDashboard.js # displays distraction statistics and counts
-│   └── CameraFeed.js # webcam feed and frame handling
-│
-├── services/
-│   └── soundManager.js # alert sounds and feedback
-│
-├── styles/
-│   └── overlays.css # styling for alerts and overlays
-│
-├── App.js
-└── index.js
+distraction-prevention-cv-project/
+├── public/
+│   └── index.html  # root HTML template where the app mounts
+├── src/
+│   ├── components/
+│   │   ├── AlertSystem.js # handles triggering and managing visual/audio distraction alerts
+│   │   ├── AnalyticsDashboard.js # displays distraction statistics and counts
+│   │   ├── DetectionEngine.js # processes MediaPipe and TF.js model outputs from video frames
+│   │   ├── Overlay.js # UI overlay alerts for distractions
+│   │   └── ReflexEngine.js # core logic to interpret detection signals
+│   ├── services/
+│   │   └── soundManager.js # controls alert sounds and audio feedback playback
+│   ├── styles/
+│   │   └── overlays.css
+│   ├── App.css
+│   ├── App.js
+│   └── index.js
+├── .gitignore
+├── package-lock.json
+├── package.json
+└── README.md
 ```
 ---
 
@@ -110,17 +116,21 @@ This helps users understand their behavior patterns over time
 
 1. Clone the repository
 ```bash
-git clone <repository-url>
+git clone <put-repository-url>
 ```
 2. Install dependencies  
 ```bash
 npm install
 ```
-3. Start the development server  
+3. Install Additional Dependency (Framer Motion)
+```bash
+npm install framer-motion
+```
+4. Start the development server  
 ```bash
 npm start
 ```
-4. Allow camera and microphone access when prompted  
+5. Allow camera and microphone access when prompted  
 
 ---
 
