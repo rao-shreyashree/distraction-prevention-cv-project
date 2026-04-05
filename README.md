@@ -1,4 +1,4 @@
-# FocusGuard — AI Distraction Detection System
+# FocusGuard - AI Distraction Detection System
 
 > **Stay Focused. Let AI Handle the Distractions.**
 
@@ -48,7 +48,7 @@ FocusGuard is **fully client-side**. It uses:
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/rao-shreyashree/focusguard.git
+git clone https://github.com/rao-shreyashree/distraction-prevention-cv-project
 cd focusguard
 npm install
 ```
@@ -324,13 +324,7 @@ Achievements are stored in `localStorage` and persist across sessions. The `Refl
 
 ---
 
-## 📜 License
-
-MIT — free to use, modify, and build upon.
-
----
-
-## 🙌 Acknowledgements
+## 🙌 Tools
 
 - [MediaPipe](https://mediapipe.dev/) — face landmark detection
 - [TensorFlow.js](https://www.tensorflow.org/js) — COCO-SSD object detection
