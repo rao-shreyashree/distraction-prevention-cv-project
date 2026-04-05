@@ -1,0 +1,185 @@
+/* ─────────────────────────────────────────────────────────────
+   animations.css
+   Every @keyframe definition for FocusGuard in one file.
+   Components reference these by name — nothing is duplicated.
+───────────────────────────────────────────────────────────── */
+
+/* ── Entrance / exit ──────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0);     }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0);    }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0);     }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to   { opacity: 1; transform: scale(1);    }
+}
+
+@keyframes popIn {
+  0%  { opacity: 0; transform: scale(0.82) translateY(16px); }
+  65% { transform: scale(1.03) translateY(0); }
+  100%{ opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ── Distraction / alert ──────────────────────────────────── */
+@keyframes cameraShake {
+  0%,100% { transform: translateX(0); }
+  15%     { transform: translateX(-7px); }
+  30%     { transform: translateX(7px);  }
+  45%     { transform: translateX(-5px); }
+  60%     { transform: translateX(5px);  }
+  75%     { transform: translateX(-2px); }
+  90%     { transform: translateX(2px);  }
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateX(110%); }
+  to   { opacity: 1; transform: translateX(0);    }
+}
+
+@keyframes toastSlideOut {
+  from { opacity: 1; transform: translateX(0);    }
+  to   { opacity: 0; transform: translateX(110%); }
+}
+
+@keyframes toastProgress {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+/* ── Pulsing / breathing ──────────────────────────────────── */
+@keyframes pulseRing {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  100% { transform: scale(2.2); opacity: 0;   }
+}
+
+@keyframes gentlePulse {
+  0%,100% { transform: scale(1);    opacity: 1;   }
+  50%     { transform: scale(1.06); opacity: 0.85; }
+}
+
+@keyframes blink {
+  0%,100% { opacity: 1;   }
+  50%     { opacity: 0.25; }
+}
+
+@keyframes pillBlink {
+  0%,100% { opacity: 1;   }
+  50%     { opacity: 0.3; }
+}
+
+/* ── Background effects ───────────────────────────────────── */
+@keyframes blobDriftA {
+  0%,100% { transform: translate(0, 0) scale(1);      }
+  40%     { transform: translate(22px, -18px) scale(1.04); }
+  70%     { transform: translate(-14px, 12px) scale(0.97); }
+}
+
+@keyframes blobDriftB {
+  0%,100% { transform: translate(0, 0) scale(1);       }
+  50%     { transform: translate(-20px, 16px) scale(1.05); }
+}
+
+@keyframes twinkle {
+  0%,100% { opacity: 0.15; transform: scale(1);   }
+  50%     { opacity: 0.60; transform: scale(1.5); }
+}
+
+@keyframes gradFlow {
+  0%   { background-position: 0%   50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0%   50%; }
+}
+
+/* ── Camera / detection UI ────────────────────────────────── */
+@keyframes scanLine {
+  0%   { top: 0%;   }
+  100% { top: 100%; }
+}
+
+@keyframes chipDotBlink {
+  0%,100% { opacity: 1;    transform: scale(1);   }
+  50%     { opacity: 0.35; transform: scale(0.8); }
+}
+
+@keyframes attentionDotPop {
+  0%   { transform: translate(-50%,-50%) scale(0); opacity: 0; }
+  70%  { transform: translate(-50%,-50%) scale(1.15); }
+  100% { transform: translate(-50%,-50%) scale(1);   opacity: 1; }
+}
+
+/* ── Gauge / score ────────────────────────────────────────── */
+@keyframes scoreUpdate {
+  0%   { transform: scale(1);    }
+  40%  { transform: scale(1.08); }
+  100% { transform: scale(1);    }
+}
+
+@keyframes reasonFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* ── Timer ────────────────────────────────────────────────── */
+@keyframes timerPulse {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  100% { transform: scale(2.2); opacity: 0;   }
+}
+
+/* ── Landing page ─────────────────────────────────────────── */
+@keyframes float {
+  0%,100% { transform: translateY(0);    }
+  50%     { transform: translateY(-10px); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg);   }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes overlayIconPulse {
+  0%,100% { transform: scale(1);    }
+  50%     { transform: scale(1.08); }
+}
+
+/* ── Noise wave bars ──────────────────────────────────────── */
+@keyframes waveBar {
+  0%,100% { transform: scaleY(0.25); }
+  50%     { transform: scaleY(1);    }
+}
+
+/* ── Achievements ─────────────────────────────────────────── */
+@keyframes achievementPop {
+  0%  { opacity: 0; transform: scale(0.7) rotate(-6deg); }
+  60% { transform: scale(1.06) rotate(2deg); }
+  100%{ opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* ── Utility animation classes ────────────────────────────── */
+.anim-fadeIn      { animation: fadeIn      0.35s ease both; }
+.anim-fadeInUp    { animation: fadeInUp    0.55s cubic-bezier(0.16,1,0.3,1) both; }
+.anim-slideRight  { animation: slideInRight 0.4s ease both; }
+.anim-scaleIn     { animation: scaleIn     0.4s cubic-bezier(0.16,1,0.3,1) both; }
+.anim-popIn       { animation: popIn       0.5s cubic-bezier(0.16,1,0.3,1) both; }
+.anim-shake       { animation: cameraShake 0.55s cubic-bezier(0.36,0.07,0.19,0.97) both; }
+.anim-float       { animation: float       3.5s ease-in-out infinite; }

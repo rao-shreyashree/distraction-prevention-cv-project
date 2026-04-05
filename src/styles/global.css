@@ -1,0 +1,156 @@
+/* ─────────────────────────────────────────────────────────────
+   global.css
+   Base reset, CSS custom properties, font imports, root styles.
+   All other CSS files import from these variables.
+───────────────────────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,500&family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap');
+
+/* ── Reset ────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin:     0;
+  padding:    0;
+}
+
+/* ── Custom properties ────────────────────────────────────── */
+:root {
+  /* Background tones */
+  --bg-base:         #fdf8f0;
+  --bg-surface:      rgba(255, 255, 255, 0.72);
+  --bg-surface-high: rgba(255, 255, 255, 0.90);
+  --bg-hover:        rgba(255, 255, 255, 0.88);
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.95);
+  --border-soft:   rgba(28, 20, 6, 0.07);
+  --border-amber:  rgba(245, 158, 11, 0.25);
+  --border-green:  rgba(16, 185, 129, 0.25);
+  --border-red:    rgba(244, 63, 94, 0.28);
+
+  /* Text */
+  --text-primary:   #1c1406;
+  --text-secondary: rgba(28, 20, 6, 0.55);
+  --text-muted:     rgba(28, 20, 6, 0.38);
+  --text-hint:      rgba(28, 20, 6, 0.25);
+
+  /* Brand accents */
+  --accent-amber:   #f59e0b;
+  --accent-pink:    #ec4899;
+  --accent-purple:  #a78bfa;
+  --accent-green:   #10b981;
+  --accent-red:     #f43f5e;
+
+  /* Semantic */
+  --color-focused:    #10b981;
+  --color-distracted: #f43f5e;
+  --color-absent:     #f59e0b;
+  --color-phone:      #a78bfa;
+  --color-noise:      #ec4899;
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-mono:    'Space Mono', 'Courier New', monospace;
+  --font-body:    'DM Sans', system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   18px;
+  --radius-xl:   24px;
+  --radius-pill: 100px;
+
+  /* Shadows */
+  --shadow-card:  0 2px 18px rgba(0, 0, 0, 0.04);
+  --shadow-modal: 0 32px 80px rgba(0, 0, 0, 0.10), 0 4px 20px rgba(0, 0, 0, 0.06);
+  --shadow-toast: 0 8px 32px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+
+  /* Transitions */
+  --transition-fast:   0.15s ease;
+  --transition-base:   0.25s ease;
+  --transition-slow:   0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-spring: 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Root ─────────────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  font-size:       16px;
+}
+
+body {
+  background:  var(--bg-base);
+  color:       var(--text-primary);
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing:  antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x:  hidden;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar            { width: 4px; height: 4px; }
+::-webkit-scrollbar-track      { background: rgba(28, 20, 6, 0.03); }
+::-webkit-scrollbar-thumb      { background: rgba(245, 158, 11, 0.28); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover{ background: rgba(245, 158, 11, 0.45); }
+
+/* ── Focus outline (accessibility) ───────────────────────── */
+*:focus-visible {
+  outline:        2px solid var(--accent-amber);
+  outline-offset: 2px;
+  border-radius:  4px;
+}
+
+/* ── Base element resets ──────────────────────────────────── */
+button { cursor: pointer; font-family: inherit; }
+a      { color: inherit; text-decoration: none; }
+img    { display: block; max-width: 100%; }
+canvas { display: block; }
+
+/* ── Utility classes ──────────────────────────────────────── */
+
+/* Glass card */
+.glass-card {
+  background:     var(--bg-surface);
+  border:         1.5px solid var(--border-subtle);
+  border-radius:  var(--radius-lg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:     var(--shadow-card);
+}
+
+/* Mono label */
+.mono-label {
+  font-family:    var(--font-mono);
+  font-size:      9px;
+  letter-spacing: 2.5px;
+  color:          var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* Gradient text */
+.gradient-text {
+  background:             linear-gradient(135deg, #f59e0b 0%, #ec4899 55%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip:         text;
+}
+
+/* Fill bar track */
+.fill-bar {
+  height:        5px;
+  background:    var(--border-soft);
+  border-radius: 4px;
+  overflow:      hidden;
+}
+.fill-bar__fill {
+  height:     100%;
+  border-radius: 4px;
+  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hide on small screens */
+@media (max-width: 640px) {
+  .hide-mobile { display: none !important; }
+}

@@ -1,0 +1,232 @@
+/* ─────────────────────────────────────────────────────────────
+   dashboard.css
+   Layout and component styles for the Focus Session dashboard.
+───────────────────────────────────────────────────────────── */
+
+/* ── Session layout grid ──────────────────────────────────── */
+.session-grid {
+  display:             grid;
+  grid-template-columns: 1fr 320px;
+  gap:                 16px;
+  padding:             18px 22px;
+  min-height:          calc(100vh - 62px);
+  align-items:         start;
+}
+
+@media (max-width: 900px) {
+  .session-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Left column ──────────────────────────────────────────── */
+.session-left {
+  display:        flex;
+  flex-direction: column;
+  gap:            13px;
+}
+
+/* ── Right column (metrics) ───────────────────────────────── */
+.session-right {
+  display:        flex;
+  flex-direction: column;
+  gap:            11px;
+  animation:      slideInRight 0.5s ease both;
+}
+
+/* ── Metrics card shared base ─────────────────────────────── */
+.metric-card {
+  background:     rgba(255, 255, 255, 0.72);
+  border:         1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius:  20px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:     0 2px 18px rgba(0, 0, 0, 0.04);
+  padding:        14px 16px;
+}
+
+/* ── Distraction log ──────────────────────────────────────── */
+.log-container {
+  display:        flex;
+  flex-direction: column;
+  gap:            6px;
+  max-height:     160px;
+  overflow-y:     auto;
+  padding-right:  2px;
+}
+
+.log-entry {
+  display:      flex;
+  align-items:  flex-start;
+  gap:          8px;
+  padding:      8px 11px;
+  border-radius: 11px;
+  background:   rgba(255, 255, 255, 0.6);
+  border:       1.5px solid rgba(255, 255, 255, 0.9);
+  animation:    slideInLeft 0.3s ease both;
+  transition:   background 0.2s;
+}
+
+.log-entry:hover {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.log-entry__icon {
+  font-size:  13px;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+.log-entry__body {
+  flex:      1;
+  min-width: 0;
+}
+
+.log-entry__label {
+  font-family:    'Space Mono', monospace;
+  font-size:      9.5px;
+  font-weight:    700;
+  letter-spacing: 0.5px;
+}
+
+.log-entry__reason {
+  font-size:   11.5px;
+  color:       rgba(28, 20, 6, 0.42);
+  margin-top:  2px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow:    hidden;
+  text-overflow: ellipsis;
+}
+
+.log-entry__time {
+  font-family:    'Space Mono', monospace;
+  font-size:      8px;
+  color:          rgba(28, 20, 6, 0.28);
+  white-space:    nowrap;
+  flex-shrink:    0;
+}
+
+.log-entry__bar {
+  width:        3px;
+  border-radius: 2px;
+  flex-shrink:  0;
+  align-self:   stretch;
+  opacity:      0.6;
+}
+
+/* ── Sensitivity buttons ──────────────────────────────────── */
+.sens-btn {
+  font-family:    'Space Mono', monospace;
+  font-size:      9px;
+  letter-spacing: 1.5px;
+  padding:        7px 14px;
+  border-radius:  8px;
+  cursor:         pointer;
+  border:         1.5px solid rgba(28, 20, 6, 0.1);
+  background:     rgba(255, 255, 255, 0.5);
+  color:          rgba(28, 20, 6, 0.45);
+  transition:     all 0.2s ease;
+}
+
+.sens-btn:hover:not(.sens-btn--active) {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.sens-btn--active {
+  background:   rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+  color:        #92600a;
+  font-weight:  700;
+}
+
+/* ── Noise wave bars ──────────────────────────────────────── */
+.wave-bar {
+  display:        inline-block;
+  width:          3px;
+  border-radius:  3px;
+  margin:         0 1.5px;
+  transform-origin: bottom;
+}
+
+/* ── Analytics grid ───────────────────────────────────────── */
+.analytics-grid {
+  display:             grid;
+  grid-template-columns: 1fr 1fr;
+  gap:                 14px;
+  padding:             18px 22px;
+  animation:           fadeInUp 0.4s ease both;
+}
+
+@media (max-width: 700px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.analytics-grid__full {
+  grid-column: 1 / -1;
+}
+
+/* ── History list ─────────────────────────────────────────── */
+.history-row {
+  display:        flex;
+  justify-content: space-between;
+  align-items:    center;
+  padding:        13px 15px;
+  background:     rgba(255, 255, 255, 0.65);
+  border:         1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius:  14px;
+  margin-bottom:  8px;
+  transition:     background 0.2s;
+}
+
+.history-row:hover {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.history-row__date {
+  font-family:  'Fraunces', serif;
+  font-weight:  700;
+  font-size:    14px;
+  color:        #1c1406;
+  margin-bottom: 3px;
+}
+
+.history-row__meta {
+  font-family:    'Space Mono', monospace;
+  font-size:      9px;
+  color:          rgba(28, 20, 6, 0.35);
+  letter-spacing: 1px;
+}
+
+.history-row__score {
+  font-family:  'Fraunces', serif;
+  font-weight:  700;
+  font-size:    28px;
+  line-height:  1;
+}
+
+/* ── Achievement grid ─────────────────────────────────────── */
+.achievement-card {
+  border-radius: 12px;
+  padding:       11px 12px;
+  transition:    all 0.35s ease;
+  cursor:        default;
+}
+
+.achievement-card--locked {
+  border:     1.5px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.achievement-card--earned {
+  border:     1.5px solid rgba(245, 158, 11, 0.3);
+  background: rgba(254, 243, 199, 0.65);
+  animation:  achievementPop 0.55s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+.achievement-card:hover {
+  transform:  translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
